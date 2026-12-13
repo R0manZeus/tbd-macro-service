@@ -1,4 +1,5 @@
 """Transactional outbox relay to Dapr pub/sub (Kafka-backed in the platform)."""
+
 import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
@@ -38,7 +39,7 @@ async def publish_one(session_factory, client: httpx.AsyncClient, settings: Sett
                 event.last_error = None
             except Exception as exc:
                 event.attempts += 1
-                event.next_attempt_at = datetime.now(UTC) + timedelta(seconds=min(2 ** event.attempts, 300))
+                event.next_attempt_at = datetime.now(UTC) + timedelta(seconds=min(2**event.attempts, 300))
                 event.last_error = str(exc)[:4000]
                 logger.exception("Outbox publish failed for event %s", event.event_id)
                 # Keep pending for retry; do not silently discard after a retry count.

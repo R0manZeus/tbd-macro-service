@@ -1,5 +1,7 @@
 """Dedicated process for reliable Dapr event publication."""
+
 import asyncio
+
 from app.core.config import get_settings
 from app.core.database import init_engine
 from app.core.logging_config import configure_logging

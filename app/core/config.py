@@ -1,4 +1,5 @@
 """Environment-backed configuration for the Macro service."""
+
 from functools import lru_cache
 from typing import Literal
 

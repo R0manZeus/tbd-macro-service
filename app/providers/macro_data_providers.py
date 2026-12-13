@@ -1,4 +1,5 @@
 """HTTP adapters for the existing FRED, World Bank, OECD and BoC sources."""
+
 import csv
 import logging
 from io import StringIO
@@ -7,7 +8,15 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
-WORLD_BANK_COUNTRIES = {"EUR": "EMU", "GBP": "GBR", "JPY": "JPN", "AUD": "AUS", "NZD": "NZL", "CAD": "CAN", "CHF": "CHE"}
+WORLD_BANK_COUNTRIES = {
+    "EUR": "EMU",
+    "GBP": "GBR",
+    "JPY": "JPN",
+    "AUD": "AUS",
+    "NZD": "NZL",
+    "CAD": "CAN",
+    "CHF": "CHE",
+}
 WB_INDICATORS = {"cpi": "FP.CPI.TOTL.ZG", "gdp_growth": "NY.GDP.MKTP.KD.ZG", "unemployment": "SL.UEM.TOTL.ZS"}
 FRED_USD = {"cpi": "CPIAUCSL", "core_cpi": "CPILFESL", "gdp_growth": "A191RL1Q225SBEA", "unemployment": "UNRATE"}
 FRED_REAL_YIELD_10Y = "DFII10"
@@ -56,9 +65,15 @@ async def fetch_oecd_core_cpi(client: httpx.AsyncClient, currency: str) -> dict 
     area, frequency = OECD_CORE_CPI.get(currency), OECD_CORE_FREQUENCY.get(currency)
     if not area or not frequency:
         return None
-    url = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_N_TXCP01_NRG,1.0/" f"{area}.{frequency}......"
+    url = (
+        "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_N_TXCP01_NRG,1.0/"
+        f"{area}.{frequency}......"
+    )
     try:
-        response = await client.get(url, params={"startPeriod": "2024-01", "dimensionAtObservation": "AllDimensions", "format": "csvfilewithlabels"})
+        response = await client.get(
+            url,
+            params={"startPeriod": "2024-01", "dimensionAtObservation": "AllDimensions", "format": "csvfilewithlabels"},
+        )
         response.raise_for_status()
         observations = []
         for row in csv.DictReader(StringIO(response.text)):
@@ -77,7 +92,9 @@ async def fetch_oecd_core_cpi(client: httpx.AsyncClient, currency: str) -> dict 
 async def fetch_canada_core_inflation(client: httpx.AsyncClient) -> dict | None:
     names = ",".join(BOC_CORE_SERIES.values())
     try:
-        response = await client.get(f"https://www.bankofcanada.ca/valet/observations/{names}/json", params={"recent": 3})
+        response = await client.get(
+            f"https://www.bankofcanada.ca/valet/observations/{names}/json", params={"recent": 3}
+        )
         response.raise_for_status()
         observations = response.json().get("observations", [])
         if not observations:

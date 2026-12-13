@@ -1,4 +1,5 @@
 """One-shot provider ingestion command; invoke from a Kubernetes CronJob when enabled."""
+
 import asyncio
 import logging
 

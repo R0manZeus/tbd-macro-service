@@ -1,6 +1,8 @@
 """Explicit response contract for Macro API endpoints."""
+
 from datetime import date, datetime
 from decimal import Decimal
+
 from pydantic import BaseModel, ConfigDict
 
 

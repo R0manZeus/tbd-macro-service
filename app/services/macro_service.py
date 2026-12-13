@@ -16,7 +16,6 @@ NAIRU_RANGES = {
         "benchmark_type": "fed_longer_run_rate",
         "source_date": "2026-06",
     },
-
     "GBP": {
         "type": "point",
         "value": 4.75,
@@ -24,7 +23,6 @@ NAIRU_RANGES = {
         "benchmark_type": "nairu",
         "source_date": "2026-02",
     },
-
     "AUD": {
         "type": "point",
         "value": 4.5,
@@ -32,7 +30,6 @@ NAIRU_RANGES = {
         "benchmark_type": "nairu",
         "source_date": "2026",
     },
-
     "EUR": {
         "type": "point",
         "value": 6.7,
@@ -40,7 +37,6 @@ NAIRU_RANGES = {
         "benchmark_type": "nairu_nawru",
         "source_date": "2023",
     },
-
     "NZD": {
         "type": "range",
         "value": 5.0,
@@ -48,7 +44,6 @@ NAIRU_RANGES = {
         "benchmark_type": "nairu",
         "source_date": "2019",
     },
-
     "CAD": {
         "type": "range",
         "value": 6.0,
@@ -56,7 +51,6 @@ NAIRU_RANGES = {
         "benchmark_type": "natural_unemployment_rate",
         "source_date": "2019",
     },
-
     "JPY": {
         "type": "range",
         "value": 2.75,
@@ -64,7 +58,6 @@ NAIRU_RANGES = {
         "benchmark_type": "structural_unemployment",
         "source_date": "2019",
     },
-
     "CHF": {
         "type": "point",
         "value": 3.5,
@@ -74,6 +67,7 @@ NAIRU_RANGES = {
     },
 }
 
+
 def calculate_macro_score(
     currency: str,
     cpi: float | None,
@@ -82,7 +76,7 @@ def calculate_macro_score(
     unemployment: float | None,
     cad_cpi_trim: float | None = None,
     cad_cpi_median: float | None = None,
-    cad_cpi_common: float | None = None
+    cad_cpi_common: float | None = None,
 ) -> dict:
     """
     Calculate the Macro score from the latest available indicators.
@@ -170,7 +164,6 @@ def calculate_macro_score(
     # ---------------------------------------------------------
 
     if currency.upper() == "CAD":
-
         cad_trim_score = 50.0
         cad_median_score = 50.0
 
@@ -202,13 +195,7 @@ def calculate_macro_score(
             else:
                 cad_median_score = 35.0
 
-        core_values_present = [
-            value for value in (
-                cad_cpi_trim,
-                cad_cpi_median
-            )
-            if value is not None
-        ]
+        core_values_present = [value for value in (cad_cpi_trim, cad_cpi_median) if value is not None]
 
         if core_values_present:
             available_scores = []
@@ -228,7 +215,6 @@ def calculate_macro_score(
     # ---------------------------------------------------------
 
     elif core_cpi is not None:
-
         if core_cpi >= 5.0:
             core_inflation_score = 90.0
         elif core_cpi >= 4.0:
@@ -267,55 +253,29 @@ def calculate_macro_score(
     # Core = 60% of inflation signal
     # Headline = 40% of inflation signal
 
-    inflation_signal = (
-            core_inflation_score * 0.60
-            + inflation_score * 0.40
-    )
+    inflation_signal = core_inflation_score * 0.60 + inflation_score * 0.40
 
     if currency.upper() == "CAD":
-
-        cad_divergence_values = [
-            value for value in (
-                cad_cpi_trim,
-                cad_cpi_median
-            )
-            if value is not None
-        ]
+        cad_divergence_values = [value for value in (cad_cpi_trim, cad_cpi_median) if value is not None]
 
         if cpi is not None and cad_divergence_values:
-            cad_core_reference = (
-                    sum(cad_divergence_values)
-                    / len(cad_divergence_values)
-            )
+            cad_core_reference = sum(cad_divergence_values) / len(cad_divergence_values)
 
-            inflation_divergence = abs(
-                cpi - cad_core_reference
-            )
+            inflation_divergence = abs(cpi - cad_core_reference)
 
     elif cpi is not None and core_cpi is not None:
-
-        inflation_divergence = abs(
-            cpi - core_cpi
-        )
+        inflation_divergence = abs(cpi - core_cpi)
 
     if inflation_divergence is not None:
-
         if inflation_divergence >= 1.5:
             # Large divergence:
             # give Core substantially more influence.
-            inflation_signal = (
-                    core_inflation_score * 0.75
-                    + inflation_score * 0.25
-            )
+            inflation_signal = core_inflation_score * 0.75 + inflation_score * 0.25
 
         elif inflation_divergence >= 0.75:
             # Moderate divergence:
             # give Core somewhat more influence.
-            inflation_signal = (
-                    core_inflation_score * 0.65
-                    + inflation_score * 0.35
-            )
-
+            inflation_signal = core_inflation_score * 0.65 + inflation_score * 0.35
 
     # ---------------------------------------------------------
     # GDP GROWTH SCORE
@@ -365,18 +325,12 @@ def calculate_macro_score(
             if unemployment < nairu_low:
                 distance = nairu_low - unemployment
 
-                unemployment_score = min(
-                    1000.0,
-                    50.0 + (distance * 15.0)
-                )
+                unemployment_score = min(1000.0, 50.0 + (distance * 15.0))
 
             elif unemployment > nairu_high:
                 distance = unemployment - nairu_high
 
-                unemployment_score = max(
-                    -1000.0,
-                    50.0 - (distance * 15.0)
-                )
+                unemployment_score = max(-1000.0, 50.0 - (distance * 15.0))
 
             else:
                 unemployment_score = 50.0
@@ -387,18 +341,12 @@ def calculate_macro_score(
             if unemployment < nairu_value:
                 distance = nairu_value - unemployment
 
-                unemployment_score = min(
-                    1000.0,
-                    50.0 + (distance * 15.0)
-                )
+                unemployment_score = min(1000.0, 50.0 + (distance * 15.0))
 
             elif unemployment > nairu_value:
                 distance = unemployment - nairu_value
 
-                unemployment_score = max(
-                    -1000.0,
-                    50.0 - (distance * 15.0)
-                )
+                unemployment_score = max(-1000.0, 50.0 - (distance * 15.0))
 
             else:
                 unemployment_score = 50.0
@@ -414,31 +362,20 @@ def calculate_macro_score(
     # Unemployment  = 30%
     # GDP Growth    = 20%
     # ---------------------------------------------------------
-    overall = (
-            inflation_signal * 0.50
-            + unemployment_score * 0.30
-            + growth_score * 0.20
-    )
+    overall = inflation_signal * 0.50 + unemployment_score * 0.30 + growth_score * 0.20
 
     return {
         "inflation_score": round(inflation_score, 2),
         "core_inflation_score": round(core_inflation_score, 2),
         "inflation_signal": round(inflation_signal, 2),
-        "inflation_divergence": (
-            round(inflation_divergence, 2)
-            if inflation_divergence is not None
-            else None
-        ),
+        "inflation_divergence": (round(inflation_divergence, 2) if inflation_divergence is not None else None),
         "unemployment_score": round(unemployment_score, 2),
         "growth_score": round(growth_score, 2),
         "overall_macro_score": round(overall, 2),
     }
 
-def build_macro_driver(
-    previous_scores: dict | None,
-    current_scores: dict,
-    reference_delta: float | None = None
-) -> str:
+
+def build_macro_driver(previous_scores: dict | None, current_scores: dict, reference_delta: float | None = None) -> str:
     """
     Determine which macro component contributed most to the
     change in the macro score.
@@ -455,19 +392,19 @@ def build_macro_driver(
             "inflation_signal",
             0.50,
             "rising inflation raises tightening expectations, strengthening the outlook",
-            "cooling inflation reduces tightening expectations, weakening the outlook"
+            "cooling inflation reduces tightening expectations, weakening the outlook",
         ),
         (
             "unemployment_score",
             0.30,
             "falling unemployment improves the economic outlook",
-            "rising unemployment weakens the macro outlook"
+            "rising unemployment weakens the macro outlook",
         ),
         (
             "growth_score",
             0.20,
             "stronger GDP growth improves the economic outlook",
-            "slower GDP growth weakens the macro outlook"
+            "slower GDP growth weakens the macro outlook",
         ),
     ]
 
@@ -494,15 +431,12 @@ def build_macro_driver(
     reference_sign = reference_delta if reference_delta is not None else net_change
 
     same_direction = [
-        c for c in contributions
-        if (reference_sign >= 0 and c[0] >= 0) or (reference_sign < 0 and c[0] < 0)
+        c for c in contributions if (reference_sign >= 0 and c[0] >= 0) or (reference_sign < 0 and c[0] < 0)
     ]
 
     if not same_direction:
         return "macro conditions change"
 
-    strongest_contribution, positive_text, negative_text = max(
-        same_direction, key=lambda c: abs(c[0])
-    )
+    strongest_contribution, positive_text, negative_text = max(same_direction, key=lambda c: abs(c[0]))
 
     return positive_text if strongest_contribution >= 0 else negative_text

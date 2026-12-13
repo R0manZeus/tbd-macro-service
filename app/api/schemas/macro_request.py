@@ -1,4 +1,5 @@
 """Request contracts for Macro API operations."""
+
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator

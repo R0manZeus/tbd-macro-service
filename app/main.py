@@ -1,4 +1,5 @@
 """FastAPI application entry point for TradedByDesign Macro."""
+
 from contextlib import asynccontextmanager
 
 import httpx

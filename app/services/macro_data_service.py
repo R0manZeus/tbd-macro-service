@@ -4,6 +4,7 @@ This module fixes a source-monolith defect: World Bank adapters return
 {value, date} observations, but the old updater passed those dictionaries
 directly into the scoring function. Values are now explicitly unpacked.
 """
+
 import asyncio
 import logging
 from datetime import UTC, date, datetime
@@ -50,7 +51,8 @@ async def _fetch_usd(client: httpx.AsyncClient, settings: Settings) -> dict | No
         "source_date": source_date,
         **raw,
         "real_yield_10y": real_yield["value"] if real_yield else None,
-        "observation_metadata": {name: item["date"] if item else None for name, item in values.items()} | {"real_yield_10y": real_yield["date"] if real_yield else None},
+        "observation_metadata": {name: item["date"] if item else None for name, item in values.items()}
+        | {"real_yield_10y": real_yield["date"] if real_yield else None},
         **scores,
     }
 
@@ -125,7 +127,6 @@ async def build_macro_observations(client: httpx.AsyncClient, settings: Settings
     return records
 
 
-
 def merge_missing_observations(record: dict, previous: MacroScore | None) -> dict:
     """Retain the last known indicator when a provider omits a new observation."""
     if previous is None:
@@ -133,17 +134,33 @@ def merge_missing_observations(record: dict, previous: MacroScore | None) -> dic
     merged = dict(record)
     metadata = dict(record.get("observation_metadata") or {})
     previous_metadata = previous.observation_metadata or {}
-    for field in ("cpi", "core_cpi", "cad_cpi_trim", "cad_cpi_median", "cad_cpi_common", "gdp_growth", "unemployment", "real_yield_10y"):
+    for field in (
+        "cpi",
+        "core_cpi",
+        "cad_cpi_trim",
+        "cad_cpi_median",
+        "cad_cpi_common",
+        "gdp_growth",
+        "unemployment",
+        "real_yield_10y",
+    ):
         if merged.get(field) is None and getattr(previous, field) is not None:
             merged[field] = float(getattr(previous, field))
             if field in previous_metadata:
                 metadata[field] = previous_metadata[field]
     merged["observation_metadata"] = metadata
-    merged.update(calculate_macro_score(
-        merged["currency"], merged.get("cpi"), merged.get("core_cpi"),
-        merged.get("gdp_growth"), merged.get("unemployment"),
-        merged.get("cad_cpi_trim"), merged.get("cad_cpi_median"), merged.get("cad_cpi_common"),
-    ))
+    merged.update(
+        calculate_macro_score(
+            merged["currency"],
+            merged.get("cpi"),
+            merged.get("core_cpi"),
+            merged.get("gdp_growth"),
+            merged.get("unemployment"),
+            merged.get("cad_cpi_trim"),
+            merged.get("cad_cpi_median"),
+            merged.get("cad_cpi_common"),
+        )
+    )
     return merged
 
 
@@ -200,9 +217,11 @@ async def persist_macro_record(
             "unemployment_score": float(previous.unemployment_score),
             "growth_score": float(previous.growth_score),
         }
-        if previous is not None else None
+        if previous is not None
+        else None
     )
     values = {key: value for key, value in record.items() if key not in {"currency", "source_date"}}
+
     def same_value(current, incoming):
         if current is None or incoming is None:
             return current is incoming
@@ -264,13 +283,17 @@ async def update_macro_scores(
                 async with session.begin():
                     previous_result = await session.execute(
                         select(MacroScore)
-                        .where(MacroScore.currency == record["currency"], MacroScore.source_date <= record["source_date"])
+                        .where(
+                            MacroScore.currency == record["currency"], MacroScore.source_date <= record["source_date"]
+                        )
                         .order_by(desc(MacroScore.source_date))
                         .limit(1)
                     )
                     previous = previous_result.scalar_one_or_none()
                     record = merge_missing_observations(record, previous)
-                    row, changed = await persist_macro_record(session, record, settings, correlation_id=ingestion_correlation_id)
+                    row, changed = await persist_macro_record(
+                        session, record, settings, correlation_id=ingestion_correlation_id
+                    )
                     (saved if changed else unchanged).append(record["currency"])
         except Exception:
             logger.exception("Failed to persist macro record for %s", record["currency"])

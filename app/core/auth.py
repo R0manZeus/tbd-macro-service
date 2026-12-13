@@ -1,4 +1,5 @@
 """Keycloak JWT validation and service-level authorization."""
+
 import asyncio
 from dataclasses import dataclass, field
 
