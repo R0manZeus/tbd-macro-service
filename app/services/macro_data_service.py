@@ -225,7 +225,7 @@ async def persist_macro_record(
     def same_value(current, incoming):
         if current is None or incoming is None:
             return current is incoming
-        if isinstance(current, Decimal) or isinstance(incoming, (int, float, Decimal)):
+        if isinstance(current, Decimal) or isinstance(incoming, int | float | Decimal):
             try:
                 return Decimal(str(current)) == Decimal(str(incoming))
             except Exception:
