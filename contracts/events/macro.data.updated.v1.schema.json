@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Macro Data Updated Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "schema_version", "producer", "occurred_at", "correlation_id", "causation_id", "data"],
+  "properties": {
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_type": {"const": "macro.data.updated"},
+    "schema_version": {"const": 1},
+    "producer": {"const": "tbd-macro-service"},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "correlation_id": {"type": "string", "minLength": 1},
+    "causation_id": {"type": ["string", "null"]},
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "source_date", "record_version", "overall_macro_score", "inflation_signal", "unemployment_score", "growth_score", "macro_driver", "real_yield_10y"],
+      "properties": {
+        "currency": {"enum": ["USD", "EUR", "GBP", "JPY", "AUD", "NZD", "CAD", "CHF"]},
+        "source_date": {"type": "string", "format": "date"},
+        "record_version": {"type": "string", "minLength": 1},
+        "overall_macro_score": {"type": "number"},
+        "inflation_signal": {"type": "number"},
+        "unemployment_score": {"type": "number"},
+        "growth_score": {"type": "number"},
+        "macro_driver": {"type": "string"},
+        "real_yield_10y": {"type": ["number", "null"]}
+      }
+    }
+  }
+}
